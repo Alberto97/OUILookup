@@ -19,6 +19,7 @@ val secureProperties = Properties().apply {
 
 android {
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "org.alberto97.ouilookup"
