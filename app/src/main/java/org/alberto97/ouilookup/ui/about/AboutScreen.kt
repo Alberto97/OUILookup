@@ -50,7 +50,6 @@ fun AboutScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(
     onBackClick: () -> Unit,
@@ -77,17 +76,17 @@ fun AboutScreen(
         Column(Modifier.padding(contentPadding)) {
             ListItem(
                 leadingContent = { ListIcon { Icon(painterResource(R.drawable.ic_github), null) } },
-                headlineContent = { Text(stringResource(R.string.about_repository_title)) },
+                content = { Text(stringResource(R.string.about_repository_title)) },
                 modifier = Modifier.clickable { openRepository() }
             )
             ListItem(
                 leadingContent = { ListIcon { Icon(Icons.Rounded.Favorite, null) } },
-                headlineContent = { Text(stringResource(R.string.about_leave_feedback_title)) },
+                content = { Text(stringResource(R.string.about_leave_feedback_title)) },
                 modifier = Modifier.clickable { openAppStoreForReview() }
             )
             ListItem(
                 leadingContent = { OtherAppsIcon(appStore) },
-                headlineContent = { Text(stringResource(R.string.about_other_apps_title)) },
+                content = { Text(stringResource(R.string.about_other_apps_title)) },
                 modifier = Modifier.clickable { openOtherApps() }
             )
 
@@ -97,7 +96,7 @@ fun AboutScreen(
             HorizontalDivider(color = Color.LightGray)
             ListItem(
                 leadingContent = {},
-                headlineContent = {
+                content = {
                     Text(
                         stringResource(R.string.about_category_info),
                         style = MaterialTheme.typography.titleSmall.copy(
@@ -108,23 +107,23 @@ fun AboutScreen(
             )
             ListItem(
                 leadingContent = {},
-                headlineContent = { Text(stringResource(R.string.about_version)) },
+                content = { Text(stringResource(R.string.about_version)) },
                 supportingContent = { Text(appVersion) }
             )
             ListItem(
                 leadingContent = {},
-                headlineContent = { Text(stringResource(R.string.about_author)) },
+                content = { Text(stringResource(R.string.about_author)) },
                 supportingContent = { Text(stringResource(R.string.about_author_fulfilling_ego)) }
             )
             ListItem(
                 leadingContent = { },
-                headlineContent = { Text(stringResource(R.string.about_last_db_update)) },
+                content = { Text(stringResource(R.string.about_last_db_update)) },
                 supportingContent = { Text(lastDbUpdate) },
             )
             HorizontalDivider(color = Color.LightGray)
             ListItem(
                 leadingContent = { UpdateInfoIcon() },
-                headlineContent = {},
+                content = {},
                 supportingContent = { Text(stringResource(R.string.about_db_updates_description)) }
             )
         }
@@ -154,7 +153,7 @@ private fun Settings(useDynamicTheme: Boolean, toggleDynamicTheme: () -> Unit) {
         HorizontalDivider(color = Color.LightGray)
         ListItem(
             leadingContent = {},
-            headlineContent = {
+            content = {
                 Text(
                     stringResource(R.string.settings_title),
                     style = MaterialTheme.typography.titleSmall.copy(
@@ -166,7 +165,7 @@ private fun Settings(useDynamicTheme: Boolean, toggleDynamicTheme: () -> Unit) {
         ListItem(
             modifier = Modifier.clickable { toggleDynamicTheme() },
             leadingContent = {},
-            headlineContent = { Text(stringResource(R.string.settings_dynamic_theme_title)) },
+            content = { Text(stringResource(R.string.settings_dynamic_theme_title)) },
             supportingContent = { Text(stringResource(R.string.settings_dynamic_theme_text)) },
             trailingContent = {
                 Switch(
