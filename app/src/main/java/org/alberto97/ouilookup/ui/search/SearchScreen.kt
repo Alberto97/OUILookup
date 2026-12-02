@@ -10,6 +10,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
@@ -20,10 +24,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -31,11 +38,13 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.alberto97.ouilookup.R
 import org.alberto97.ouilookup.db.Oui
 import org.alberto97.ouilookup.ui.Destinations
 import org.alberto97.ouilookup.ui.theme.OUILookupTheme
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun SearchScreen(
@@ -49,19 +58,32 @@ fun SearchScreen(
     val placeholder by viewModel.placeholder.collectAsState(UiSearchPlaceholder.Instructions)
     val selectedOui by viewModel.selectedOui.collectAsState()
 
+    val tfState = rememberTextFieldState()
+    LaunchedEffect(tfState) {
+        snapshotFlow { tfState.text.toString() }.collectLatest {
+            viewModel.onTextChange(it)
+        }
+    }
+
+    SideEffect(text) {
+        if (text != tfState.text.toString()) {
+            tfState.setTextAndPlaceCursorAtEnd(text)
+        }
+    }
+
+
     val clipboardPasteScope = rememberCoroutineScope()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME, lifecycleOwner) {
         clipboardPasteScope.launch {
             // Wait for the app to get focus
-            delay(500L)
+            delay(500.milliseconds)
             viewModel.checkClipboard()
         }
     }
 
     SearchScreen(
         onInfoClick = { navController.navigate(Destinations.ABOUT_ROUTE) },
-        text = text,
-        onTextChange = { value -> viewModel.onTextChange(value) },
+        textFieldState = tfState,
         list = list,
         lookupList = lookupList,
         placeholder = placeholder,
@@ -73,8 +95,7 @@ fun SearchScreen(
 @Composable
 fun SearchScreen(
     onInfoClick: () -> Unit,
-    text: String,
-    onTextChange: (value: String) -> Unit,
+    textFieldState: TextFieldState,
     list: List<Oui>,
     lookupList: List<String>,
     placeholder: UiSearchPlaceholder?,
@@ -117,9 +138,8 @@ fun SearchScreen(
                     Surface {
                         SearchBar(
                             modifier = Modifier.focusRequester(focusRequester),
-                            text = text,
-                            onTextChange = onTextChange,
-                            onClear = { onTextChange("") }
+                            state = textFieldState,
+                            onClear = { textFieldState.clearText() }
                         )
                     }
                 }
@@ -160,34 +180,68 @@ fun SearchScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchBar(
     modifier: Modifier = Modifier,
-    text: String,
-    onTextChange: (String) -> Unit,
+    state: TextFieldState,
     onClear: () -> Unit
 ) {
+
     SearchBar(
         inputField = {
             SearchBarDefaults.InputField(
-                query = text,
-                onQueryChange = onTextChange,
+                textFieldState = state,
+                searchBarState = rememberSearchBarState(),
                 onSearch = {},
-                expanded = false,
-                onExpandedChange = {},
                 placeholder = { Text(stringResource(R.string.search_text_field_placeholder)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                trailingIcon = { if (text.isNotEmpty()) ClearIcon(onClear) },
+                trailingIcon = { if (state.text.isNotEmpty()) ClearIcon(onClear) },
             )
         },
-        expanded = false,
-        onExpandedChange = {},
         modifier = modifier
             .fillMaxWidth()
             .padding(14.dp),
-        windowInsets = WindowInsets(0, 0, 0, 0),
-        content = {},
+    )
+}
+
+@Composable
+fun SearchBar(
+    inputField: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    shape: Shape = SearchBarDefaults.inputFieldShape,
+    colors: SearchBarColors = SearchBarDefaults.colors(),
+    tonalElevation: Dp = SearchBarDefaults.TonalElevation,
+    shadowElevation: Dp = SearchBarDefaults.ShadowElevation,
+) {
+    SearchBarImpl(
+        inputField = inputField,
+        modifier = modifier,
+        shape = shape,
+        containerColor = colors.containerColor,
+        contentColor = contentColorFor(colors.containerColor),
+        tonalElevation = tonalElevation,
+        shadowElevation = shadowElevation,
+    )
+}
+
+@Composable
+private fun SearchBarImpl(
+    inputField: @Composable () -> Unit,
+    modifier: Modifier,
+    shape: Shape,
+    containerColor: Color,
+    contentColor: Color,
+    tonalElevation: Dp,
+    shadowElevation: Dp,
+) {
+    Surface(
+        modifier = modifier,
+        shape = shape,
+        color = containerColor,
+        contentColor = contentColor,
+        tonalElevation = tonalElevation,
+        shadowElevation = shadowElevation,
+        content = inputField,
     )
 }
 
@@ -251,8 +305,7 @@ fun DefaultPreview() {
     OUILookupTheme {
         SearchScreen(
             onInfoClick = { },
-            text = "Test",
-            onTextChange = { },
+            textFieldState = rememberTextFieldState("Test"),
             list = listOf(
                 Oui("AA:AA:AA", "Apple", ""),
                 Oui("FF:FF:FF", "Google", "")
@@ -271,8 +324,7 @@ fun EmptyPreview() {
     OUILookupTheme {
         SearchScreen(
             onInfoClick = { },
-            text = "",
-            onTextChange = { },
+            textFieldState = rememberTextFieldState(),
             list = emptyList(),
             lookupList = emptyList(),
             placeholder = UiSearchPlaceholder.NoResults,
