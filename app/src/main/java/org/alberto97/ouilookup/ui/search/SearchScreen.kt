@@ -137,7 +137,7 @@ fun SearchScreen(
                 else
                     items(list) { oui ->
                         ListItem(
-                            headlineContent = { Text(oui.orgName) },
+                            content = { Text(oui.orgName) },
                             supportingContent = { Text(oui.oui) },
                             modifier = Modifier.clickable { onOuiSelected(oui) }
                         )
