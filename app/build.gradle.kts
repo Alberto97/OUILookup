@@ -86,7 +86,7 @@ room {
 dependencies {
     implementation("androidx.core:core-splashscreen:1.2.0")
     implementation("androidx.datastore:datastore-preferences:1.3.0")
-    implementation("com.jsoizo:kotlin-csv-jvm:2.1.0")
+    implementation("com.jsoizo:kotlin-csv-jvm:2.1.1")
 
     // Compose
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
